@@ -3,7 +3,8 @@ import Settings from '../models/Settings.js';
 import Person from '../models/Person.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { audit } from '../audit.js';
-import { isId, SECTIONS } from '../util.js';
+import { isId } from '../util.js';
+import { isSection, sectionList } from '../sections.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -30,7 +31,7 @@ async function leadersView() {
   const ids = [...new Set((s?.sectionLeaders || []).flatMap((x) => x.people.map(String)))];
   const people = await Person.find({ _id: { $in: ids } }).select('firstName lastName').lean();
   const byId = new Map(people.map((p) => [String(p._id), p]));
-  return SECTIONS.map((section) => ({
+  return (await sectionList()).map((section) => ({
     section,
     people: (s?.sectionLeaders?.find((x) => x.section === section)?.people || []).map((id) => byId.get(String(id))).filter(Boolean),
   }));
@@ -41,7 +42,7 @@ router.get('/section-leaders', async (_req, res) => res.json(await leadersView()
 // Body: { people: [personId, ...] } (up to 2, in order: Líder first, then Co-líder).
 router.put('/section-leaders/:section', async (req, res) => {
   const section = Number(req.params.section);
-  if (!SECTIONS.includes(section)) return res.status(400).json({ error: 'Sección inválida' });
+  if (!(await isSection(section))) return res.status(400).json({ error: 'Sección inválida' });
   const ids = Array.isArray(req.body.people) ? [...new Set(req.body.people.filter(isId))] : [];
   if (ids.length > 2) return res.status(400).json({ error: 'Cada sección tiene máximo 2 líderes' });
   const found = await Person.find({ _id: { $in: ids } }).select('firstName lastName').lean();

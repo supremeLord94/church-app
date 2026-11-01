@@ -3,6 +3,7 @@ import { api, formatDate, toISO } from '../api.js';
 import { noAutofill } from '../noAutofill.js';
 import PersonPicker from './PersonPicker.jsx';
 import '../personForm.css';
+import { useSections } from '../sections.js';
 
 const EMPTY = {
   firstName: '', lastName: '', phone: '', birthday: '', section: '', status: 'member',
@@ -13,6 +14,7 @@ const EMPTY = {
 // limited: for teachers, who can register a person but can't browse the rest of the people list,
 // so the fields that need that list (invited by, relatives) are left out.
 export default function PersonForm({ person, people = [], onSaved, onClose, onDeleted, isAdmin, limited = false, defaults = {} }) {
+  const sections = useSections();
   const editing = !!person?._id;
   const [form, setForm] = useState(EMPTY);
   const [history, setHistory] = useState([]);
@@ -32,7 +34,7 @@ export default function PersonForm({ person, people = [], onSaved, onClose, onDe
         relatives: (p.relatives || []).map((r) => ({ person: r.person?._id || '', relationship: r.relationship || '' })),
       });
     });
-    api(`/people/${person._id}/attendance`).then(setHistory).catch(() => {});
+    api(`/people/${person._id}/attendance`).then(setHistory).catch(() => { });
   }, [person?._id]); // eslint-disable-line
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -87,7 +89,7 @@ export default function PersonForm({ person, people = [], onSaved, onClose, onDe
           <label>Sección
             <select value={form.section} onChange={set('section')}>
               <option value="">Sin sección</option>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+              {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
             </select>
           </label>
           <label>Estado
@@ -112,13 +114,14 @@ export default function PersonForm({ person, people = [], onSaved, onClose, onDe
           {!limited && <label>Primer domingo contado<input type="date" value={form.joinedAt || ''} onChange={set('joinedAt')} /></label>}
         </div>
 
-        {!limited && (
-          <label>Invitado por
-            <PersonPicker people={people} value={form.invitedBy} onChange={(id) => setForm((f) => ({ ...f, invitedBy: id }))} excludeId={person?._id} />
-          </label>
-        )}
-
-        <label>Colonia/Barrio<input autoComplete="off" value={form.colonia} onChange={set('colonia')} /></label>
+        <div className="grid2">
+          {!limited && (
+            <label>Invitado por
+              <PersonPicker people={people} value={form.invitedBy} onChange={(id) => setForm((f) => ({ ...f, invitedBy: id }))} excludeId={person?._id} />
+            </label>
+          )}
+          <label>Colonia/Barrio<input autoComplete="off" value={form.colonia} onChange={set('colonia')} /></label>
+        </div>
 
         {!limited && (
           <fieldset>
@@ -136,7 +139,7 @@ export default function PersonForm({ person, people = [], onSaved, onClose, onDe
           </fieldset>
         )}
 
-        <label>Notas<textarea rows="2" value={form.notes || ''} onChange={set('notes')} /></label>
+        <label>Notas<textarea rows="1" value={form.notes || ''} onChange={set('notes')} /></label>
 
         {editing && history.length > 0 && (
           <div>

@@ -6,7 +6,8 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { audit, auditSession } from '../audit.js';
 import { summarizeGatherings, summarizeWeek, weekBounds } from '../gatheringStats.js';
 import { ROLES, applyRole, rolesFor } from '../gatheringRoles.js';
-import { daysAgo, isDate, isId, plain, shortDate, SECTIONS, today } from '../util.js';
+import { daysAgo, isDate, isId, plain, shortDate, today } from '../util.js';
+import { isSection, sectionList } from '../sections.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'leader'));
@@ -62,7 +63,7 @@ async function sectionDefaults(section) {
 router.get('/', async (req, res) => {
   const q = {};
   if (req.user.role === 'leader') q.section = req.user.section;
-  else if (SECTIONS.includes(Number(req.query.section))) q.section = Number(req.query.section);
+  else if (await isSection(req.query.section)) q.section = Number(req.query.section);
   if (TYPES.includes(req.query.type)) q.type = req.query.type;
   const weeks = Number(req.query.weeks);
   if (weeks > 0) q.date = { $gte: daysAgo(weeks * 7) };
@@ -75,14 +76,15 @@ router.get('/summary', requireRole('admin'), async (_req, res) => {
   const weeks = 4;
   const since = daysAgo(weeks * 7);
   const items = await Gathering.find({ date: { $gte: since } }).populate('participants.person', 'firstName lastName section').lean();
-  res.json({ weeks, since, ...summarizeGatherings(items), week: summarizeWeek(items, weekBounds()) });
+  const secs = await sectionList();
+  res.json({ weeks, since, ...summarizeGatherings(items, secs), week: summarizeWeek(items, weekBounds(), secs) });
 });
 
 // People to add to a gathering: search by name and/or filter by section. Names, section and status only.
 router.get('/people', async (req, res) => {
   const { q, section, gathering } = req.query;
   const filter = { status: { $ne: 'inactive' } };
-  if (SECTIONS.includes(Number(section))) filter.section = Number(section);
+  if (await isSection(section)) filter.section = Number(section);
   else if (section === 'none') filter.section = { $exists: false };
   const people = await Person.find(filter).select('firstName lastName section status').sort({ lastName: 1, firstName: 1 }).limit(3000).lean();
 
@@ -111,7 +113,7 @@ router.post('/', async (req, res) => {
     leaderId = req.user.person;
     section = req.user.section;
   } else {
-    const chosen = SECTIONS.includes(Number(req.body.section)) ? Number(req.body.section) : null;
+    const chosen = (await isSection(req.body.section)) ? Number(req.body.section) : null;
     leaderId = req.body.leaderId;
     let lp = isId(leaderId) ? await Person.findById(leaderId).select('section').lean() : null;
     if (!lp && chosen) {
@@ -123,7 +125,7 @@ router.post('/', async (req, res) => {
     }
     if (!lp) return res.status(400).json({ error: 'Elige quién dirige la reunión, o una sección que ya tenga líderes asignados' });
     section = chosen || lp.section;
-    if (!SECTIONS.includes(section)) return res.status(400).json({ error: 'Elige la sección de la reunión' });
+    if (!(await isSection(section))) return res.status(400).json({ error: 'Elige la sección de la reunión' });
   }
   // Líder = the person above; the rest of the section's default leaders (the partner) join as Co-líder.
   const participants = [{ person: leaderId, roles: ['leader'] }];
@@ -165,7 +167,7 @@ router.put('/:id', async (req, res) => {
     if (!Number.isInteger(n) || n < 1 || n > 9) return res.status(400).json({ error: 'La clase debe ser un número del 1 al 9' });
     if (n !== g.classNumber) { g.classNumber = n; changed.push('clase'); }
   }
-  if (req.user.role === 'admin' && SECTIONS.includes(Number(req.body.section)) && Number(req.body.section) !== g.section) {
+  if (req.user.role === 'admin' && (await isSection(req.body.section)) && Number(req.body.section) !== g.section) {
     g.section = Number(req.body.section); changed.push('sección');
   }
   if (changed.length) {

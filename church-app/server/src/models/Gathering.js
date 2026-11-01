@@ -20,7 +20,7 @@ const gatheringSchema = new Schema(
     date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
     time: { type: String, match: /^\d{2}:\d{2}$/ },
     place: { type: String, trim: true, maxlength: 120 },
-    section: { type: Number, min: 1, max: 5, required: true },
+    section: { type: Number, min: 1, required: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
     participants: [participantSchema],
   },

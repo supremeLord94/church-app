@@ -8,11 +8,13 @@ import PageHeader from '../components/PageHeader.jsx';
 import PersonPicker from '../components/PersonPicker.jsx';
 import SectionLeaders from '../components/SectionLeaders.jsx';
 import '../reunionType.css';
+import { useSections } from '../sections.js';
 
 // Casa de paz first: it is the more common one, so it is also the default.
 const FORM_TYPES = [['casa_de_paz', 'casa', 'home'], ['celula', 'celula', 'people']];
 
 function NewGathering({ isAdmin, people, onCancel, onCreated }) {
+  const sections = useSections();
   const [f, setF] = useState({ type: 'casa_de_paz', classNumber: '', date: todayISO(), time: '', place: '', section: '', leaderId: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,7 @@ function NewGathering({ isAdmin, people, onCancel, onCreated }) {
           <label>Sección
             <select value={f.section} onChange={set('section')}>
               <option value="">La del líder</option>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+              {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
             </select>
           </label>
         )}
@@ -80,6 +82,7 @@ function NewGathering({ isAdmin, people, onCancel, onCreated }) {
 }
 
 export default function Reuniones() {
+  const sections = useSections();
   const { user } = useAuth();
   const navigate = useNavigate();
   const isAdmin = user.role === 'admin';
@@ -126,7 +129,7 @@ export default function Reuniones() {
         {isAdmin && (
           <select value={section} onChange={(e) => setSection(e.target.value)} aria-label="Sección">
             <option value="">Todas las secciones</option>
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+            {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
           </select>
         )}
         <select value={weeks} onChange={(e) => setWeeks(e.target.value)} aria-label="Período">

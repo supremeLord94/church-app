@@ -1,0 +1,6 @@
+/* Colors for sections 6 and up (1 to 5 live in styles.css). They repeat if there are more than 20. */
+.sec-6 { --sec: #d6336c; } .sec-7 { --sec: #0d9488; } .sec-8 { --sec: #ca8a04; }
+.sec-9 { --sec: #475569; } .sec-10 { --sec: #65a30d; } .sec-11 { --sec: #be185d; }
+.sec-12 { --sec: #0369a1; } .sec-13 { --sec: #d6336c; } .sec-14 { --sec: #0d9488; }
+.sec-15 { --sec: #ca8a04; } .sec-16 { --sec: #475569; } .sec-17 { --sec: #65a30d; }
+.sec-18 { --sec: #be185d; } .sec-19 { --sec: #0369a1; } .sec-20 { --sec: #526bff; }

@@ -4,6 +4,9 @@ import Attendance from '../models/Attendance.js';
 import Service from '../models/Service.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { audit } from '../audit.js';
+import { removePersonReferences } from '../personCleanup.js';
+import { today } from '../util.js';
+import { isSection } from '../sections.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -11,7 +14,6 @@ const staff = requireRole('admin', 'user'); // browse and edit people
 const canRegister = requireRole('admin', 'user', 'teacher', 'leader'); // add a new person
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-import { today } from '../util.js';
 
 const FIELD_LABELS = {
   firstName: 'nombre', lastName: 'apellido', phone: 'teléfono', colonia: 'colonia/barrio', birthday: 'cumpleaños',
@@ -67,6 +69,7 @@ router.get('/', staff, async (req, res) => {
 router.post('/', canRegister, async (req, res) => {
   const data = pick(req.body);
   data.joinedAt = data.joinedAt || today();
+  if (data.section !== undefined && !(await isSection(data.section))) return res.status(400).json({ error: 'Esa sección no existe' });
   // Same first + last name (ignoring capitals and accents): ask before creating a twin.
   if (req.body.allowDuplicate !== true && typeof data.firstName === 'string' && typeof data.lastName === 'string') {
     const dup = await Person.findOne({ firstName: data.firstName.trim(), lastName: data.lastName.trim() })
@@ -106,6 +109,7 @@ router.get('/:id/attendance', staff, async (req, res) => {
 
 router.put('/:id', staff, async (req, res) => {
   const data = pick(req.body);
+  if (data.section !== undefined && !(await isSection(data.section))) return res.status(400).json({ error: 'Esa sección no existe' });
   const unset = {};
   for (const k of ['phone', 'colonia', 'birthday', 'section', 'invitedBy', 'notes']) {
     if (req.body[k] === '' || req.body[k] === null) unset[k] = '';
@@ -128,17 +132,24 @@ router.put('/:id', staff, async (req, res) => {
   res.json(person);
 });
 
-// Prefer marking someone "inactive". Deleting also removes their attendance history.
+// Prefer marking someone "inactive". Deleting removes the person everywhere: attendance, school enrollments and records,
+// reunión lists, "invited by" and family links, section leaders, and the link of a leader's login.
 router.delete('/:id', requireRole('admin'), async (req, res) => {
   const person = await Person.findById(req.params.id).lean();
-  await Attendance.deleteMany({ person: req.params.id });
-  await Person.findByIdAndDelete(req.params.id);
-  if (person) {
-    await audit(req, {
-      category: 'personas', action: 'person.delete', summary: `borró a ${person.firstName} ${person.lastName} y su historial`,
-      target: { type: 'persona', label: `${person.firstName} ${person.lastName}` },
-    });
-  }
+  if (!person) return res.json({ ok: true });
+  const n = await removePersonReferences(person._id);
+  await Person.deleteOne({ _id: person._id });
+  const details = [
+    n.attendance && `${n.attendance} asistencias`,
+    n.enrollments && `${n.enrollments} inscripciones de la escuela`,
+    n.records && `${n.records} registros de clase`,
+    n.gatherings && `${n.gatherings} reuniones`,
+    n.users && `${n.users} cuenta(s) de líder desvinculadas`,
+  ].filter(Boolean);
+  await audit(req, {
+    category: 'personas', action: 'person.delete', summary: `borró a ${person.firstName} ${person.lastName} y su historial`,
+    details, target: { type: 'persona', label: `${person.firstName} ${person.lastName}` },
+  });
   res.json({ ok: true });
 });
 

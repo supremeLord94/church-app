@@ -7,6 +7,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { upcomingBirthdays } from '../birthdays.js';
 import { computeMissing } from '../missing.js';
 import { buildTrend } from '../trend.js';
+import { sectionList } from '../sections.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -33,7 +34,7 @@ router.get('/overview', async (req, res) => {
   const presentToday = new Set(rows.filter((r) => r.date === latestDate && r.person).map((r) => String(r.person._id)));
   const membersPresent = members.filter((m) => presentToday.has(String(m._id)));
 
-  const sections = [1, 2, 3, 4, 5, null].map((sec) => {
+  const sections = [...(await sectionList()), null].map((sec) => {
     const total = members.filter((m) => (m.section ?? null) === sec).length;
     const present = membersPresent.filter((m) => (m.section ?? null) === sec).length;
     return { section: sec, total, present, missing: total - present };

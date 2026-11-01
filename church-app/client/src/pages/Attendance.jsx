@@ -3,10 +3,12 @@ import { api, formatDate, fullName, lastSunday } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
 import PersonPicker from '../components/PersonPicker.jsx';
 import { noAutofill } from '../noAutofill.js';
+import { useSections } from '../sections.js';
 
 const QUICK_EMPTY = { firstName: '', lastName: '', phone: '', section: '', status: 'visitor', invitedBy: '' };
 
 export default function Attendance() {
+  const sections = useSections();
   const [date, setDate] = useState(lastSunday());
   const [people, setPeople] = useState([]);
   const [present, setPresent] = useState(new Set());
@@ -115,7 +117,7 @@ export default function Attendance() {
           <input type="search" placeholder="Buscar nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
           <select value={section} onChange={(e) => setSection(e.target.value)} aria-label="Sección">
             <option value="">Todas las secciones</option>
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+            {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
             <option value="none">Sin sección</option>
           </select>
           <div className="seg" role="group" aria-label="Filtrar">
@@ -133,7 +135,7 @@ export default function Attendance() {
               <label>Sección
                 <select value={quick.section} onChange={(e) => setQuick({ ...quick, section: e.target.value })}>
                   <option value="">Sin sección</option>
-                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+                  {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
                 </select>
               </label>
               <label>Estado

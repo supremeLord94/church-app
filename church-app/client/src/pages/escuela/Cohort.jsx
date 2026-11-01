@@ -61,6 +61,7 @@ export default function Cohort() {
   if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Cargando…</p>;
 
   const { cohort, enrollments } = data;
+  const held = data.lessons.length;
   const numbers = Array.from({ length: cohort.totalClasses }, (_, i) => i + 1);
   const active = enrollments.filter((e) => e.status === 'active');
   const available = candidates;
@@ -134,45 +135,33 @@ export default function Cohort() {
           <section className="card flush">
             <div className="card-head">
               <h2>Progreso del grupo</h2>
-              <p className="legend">
-                <span className="cell full" /> asistió y entregó tarea
-                <span className="cell half" /> asistió sin tarea
-                <span className="cell miss" /> faltó
-                <span className="cell none" /> clase aún no dada
-              </p>
+              <p className="muted small">1 punto por asistencia y 1 por tarea · {held} {held === 1 ? 'clase dada' : 'clases dadas'} = {held * 2} puntos posibles</p>
             </div>
             <div className="scroll-x">
-              <table className="matrix">
+              <table className="table cards-sm">
                 <thead>
-                  <tr>
-                    <th className="sticky">Alumno</th>
-                    {numbers.map((n) => (
-                      <th key={n}>
-                        <button className={`cnum ${n === cls ? 'current' : ''} ${lessonMap.has(n) ? 'held' : ''}`} onClick={() => setCls(n)} title={lessonMap.has(n) ? `Clase ${n}: ${formatDate(lessonMap.get(n).date, { day: 'numeric', month: 'short' })}` : `Clase ${n}: aún no dada`}>{n}</button>
-                      </th>
-                    ))}
-                    <th>Asistencia</th><th>Tareas</th><th>Estado</th>
-                  </tr>
+                  <tr><th>Alumno</th><th>Puntos</th><th>%</th><th>Detalle</th><th>Estado</th></tr>
                 </thead>
                 <tbody>
                   {enrollments.map((e) => {
                     const pid = e.person._id;
                     let att = 0, hw = 0;
-                    const states = numbers.map((n) => {
-                      if (!lessonMap.has(n)) return 'none';
-                      const r = rec(n, pid);
+                    for (const l of data.lessons) {
+                      const r = rec(l.number, pid);
                       if (r?.present) att++;
                       if (r?.homework) hw++;
-                      return r?.present ? (r.homework ? 'full' : 'half') : 'miss';
-                    });
-                    const held = data.lessons.length;
+                    }
+                    const max = held * 2;
+                    const pts = att + hw;
+                    const pct = max ? Math.round((pts / max) * 100) : null;
+                    const tone = pct === null ? '' : pct >= 75 ? 'green' : pct >= 50 ? 'amber' : 'pink';
                     return (
                       <tr key={e._id} className={e.status !== 'active' ? 'faded' : ''}>
-                        <td className="sticky"><strong>{fullName(e.person)}</strong></td>
-                        {states.map((s, i) => <td key={i}><span className={`cell ${s}`} /></td>)}
-                        <td className="nowrap">{att}/{held}</td>
-                        <td className="nowrap">{hw}/{held}</td>
-                        <td className="nowrap">
+                        <td className="first"><strong>{fullName(e.person)}</strong></td>
+                        <td data-label="Puntos"><strong>{pts}/{max}</strong></td>
+                        <td data-label="%">{pct === null ? <span className="muted">—</span> : <span className={`pill ${tone}`}>{pct}%</span>}</td>
+                        <td data-label="Detalle" className="muted small">Asistió {att}/{held} · Tarea {hw}/{held}</td>
+                        <td data-label="Estado" className="nowrap">
                           <select className="mini" value={e.status} onChange={(ev) => setStatus(e, ev.target.value)} aria-label={`Estado de ${fullName(e.person)}`}>
                             {Object.entries(ENROLLMENT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
@@ -181,7 +170,7 @@ export default function Cohort() {
                       </tr>
                     );
                   })}
-                  {!enrollments.length && <tr><td className="muted pad" colSpan={numbers.length + 4}>Todavía no hay alumnos en este grupo. Inscribe al primero abajo.</td></tr>}
+                  {!enrollments.length && <tr><td className="muted pad" colSpan={5}>Todavía no hay alumnos en este grupo. Inscribe al primero abajo.</td></tr>}
                 </tbody>
               </table>
             </div>

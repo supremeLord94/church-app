@@ -5,10 +5,12 @@ import EscuelaTabs from '../../components/EscuelaTabs.jsx';
 import { COURSES, RISK, STAGES, STAGE_ORDER, courseLabel } from '../../escuela.js';
 
 import Icon from '../../components/Icon.jsx';
+import { useSections } from '../../sections.js';
 
 const pctOf = (n, d) => (d ? Math.round((n / d) * 100) : null);
 
 export default function Students() {
+  const sections = useSections();
   const [rows, setRows] = useState([]);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -72,7 +74,7 @@ export default function Students() {
         </div>
         <select value={section} onChange={(e) => setSection(e.target.value)} aria-label="Sección">
           <option value="">Todas las secciones</option>
-          {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+          {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
           <option value="none">Sin sección</option>
         </select>
       </div>

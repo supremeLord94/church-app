@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, formatDate, fullName } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
+import { useSections } from '../sections.js';
 
 // Critical: 4+ missed services in the last 6 weeks. Low: 2 or 3. One missed service gets no tag.
 const FILTERS = [['all', 'Todos'], ['critical', 'Crítico'], ['low', 'Baja'], ['one', '1 falta']];
 const levelOf = (p) => p.level || 'one';
 
 export default function Missing() {
+  const sections = useSections();
   const [data, setData] = useState(null);
   const [filter, setFilter] = useState('all');
   const [error, setError] = useState('');
@@ -16,7 +18,7 @@ export default function Missing() {
   const shown = useMemo(() => (data ? data.people.filter((p) => filter === 'all' || levelOf(p) === filter) : []), [data, filter]);
   const countOf = (k) => (!data ? 0 : k === 'all' ? data.people.length : data.counts[k]);
 
-  const bySection = [1, 2, 3, 4, 5, null].map((s) => {
+  const bySection = [...sections, null].map((s) => {
     const mine = (data?.people || []).filter((p) => (p.section ?? null) === s);
     return { section: s, critical: mine.filter((p) => p.level === 'critical').length, low: mine.filter((p) => p.level === 'low').length };
   }).filter((s) => s.section !== null || s.critical + s.low > 0);

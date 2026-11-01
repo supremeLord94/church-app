@@ -9,7 +9,7 @@ const personSchema = new Schema(
     phone: { type: String, trim: true },
     colonia: { type: String, trim: true }, // colonia / barrio (replaces the old address)
     birthday: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ }, // YYYY-MM-DD
-    section: { type: Number, min: 1, max: 5 }, // sections 1-5, empty = unassigned
+    section: { type: Number, min: 1 }, // 1 to the number of sections (checked in the routes), empty = unassigned
     invitedBy: { type: Schema.Types.ObjectId, ref: 'Person' },
     relatives: [
       {

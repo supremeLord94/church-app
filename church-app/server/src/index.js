@@ -18,7 +18,9 @@ import escuelaRoutes from './routes/escuela.js';
 import User from './models/User.js';
 import activityRoutes from './routes/activity.js';
 import gatheringRoutes from './routes/gatherings.js';
+import sectionsRoutes from './routes/sections.js';
 import { migrateGatheringRoles, migratePersonColonia } from './migrations.js';
+import { cleanOrphanedReferences } from './personCleanup.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -43,6 +45,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/escuela', escuelaRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/gatherings', gatheringRoutes);
+app.use('/api/sections', sectionsRoutes);
 
 app.use((err, _req, res, _next) => {
   if (err.name === 'ValidationError') return res.status(400).json({ error: `Datos inválidos: ${err.message}` });
@@ -60,6 +63,8 @@ mongoose
   .then(() => migrateGatheringRoles().catch((e) => console.error('No se pudieron actualizar las reuniones antiguas (la app sigue funcionando):', e.message)))
   // old address -> colonia/barrio. If this fails, the app should still start.
   .then(() => migratePersonColonia().catch((e) => console.error('No se pudo migrar la colonia/barrio (la app sigue funcionando):', e.message)))
+  // references to people deleted before the cleanup existed. If this fails, the app should still start.
+  .then(() => cleanOrphanedReferences().catch((e) => console.error('No se pudieron limpiar referencias a personas borradas (la app sigue funcionando):', e.message)))
   .then(() => app.listen(port, () => console.log(`API en http://localhost:${port}`)))
   .catch((e) => {
     console.error('No se pudo iniciar el servidor. ¿Está encendido MongoDB y es correcto MONGO_URI?', e);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, formatDate, fullName } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { plain } from '../text.js';
+import { useSections } from '../sections.js';
 import PageHeader from '../components/PageHeader.jsx';
 import PersonForm from '../components/PersonForm.jsx';
 
@@ -57,6 +58,7 @@ function PersonCard({ p, byId, onOpen }) {
 }
 
 export default function People() {
+  const sections = useSections();
   const { user } = useAuth();
   const [people, setPeople] = useState([]);
   const [search, setSearch] = useState('');
@@ -103,8 +105,8 @@ export default function People() {
       <div className="toolbar wide">
         <input type="search" placeholder="Buscar por nombre, teléfono, colonia o notas" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select value={section} onChange={(e) => setSection(e.target.value)} aria-label="Sección">
-          <option value="">Red 1-8</option>
-          {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Red {n}</option>)}
+          <option value="">{`Red 1-${sections.length}`}</option>
+          {sections.map((n) => <option key={n} value={n}>Red {n}</option>)}
           <option value="none">Sin red</option>
         </select>
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Estado">

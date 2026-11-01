@@ -7,10 +7,12 @@ import Icon from '../components/Icon.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PersonForm from '../components/PersonForm.jsx';
 import '../reunionMenu.css';
+import { useSections } from '../sections.js';
 
 const MENU_W = 240;
 
 export default function Reunion() {
+  const sections = useSections();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -139,7 +141,7 @@ export default function Reunion() {
           {isAdmin && (
             <label>Sección
               <select value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}>
-                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+                {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
               </select>
             </label>
           )}
@@ -196,7 +198,7 @@ export default function Reunion() {
           <input type="search" placeholder="Buscar por nombre" value={q} onChange={(e) => setQ(e.target.value)} />
           <select value={section} onChange={(e) => setSection(e.target.value)} aria-label="Sección">
             <option value="">Todas las secciones</option>
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Sección {n}</option>)}
+            {sections.map((n) => <option key={n} value={n}>Sección {n}</option>)}
             <option value="none">Sin sección</option>
           </select>
           {!q.trim() && !section && <p className="muted small">Escribe un nombre o elige una sección para ver personas.</p>}
