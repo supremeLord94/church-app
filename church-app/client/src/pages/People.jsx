@@ -37,12 +37,7 @@ function PersonCard({ p, byId, onOpen }) {
     <article className={`person-card ${p.status === 'inactive' ? 'faded' : ''}`} onClick={onOpen}>
       <header>
         <h2><button className="link-name" onClick={onOpen}>{fullName(p)}</button></h2>
-        <div className="meta">
-          <span className={`pill ${p.status === 'visitor' ? 'cyan' : p.status === 'inactive' ? 'grey' : 'orange'}`}>{STATUS[p.status]}</span>
-          {p.section && <span className="pill">Sección {p.section}</span>}
-          {p.baptized && <span className="pill green">Bautizado</span>}
-          {p.macroencuentro && <span className="pill green">Macroencuentro</span>}
-        </div>
+
       </header>
       {rows.length ? (
         <dl>
@@ -53,6 +48,12 @@ function PersonCard({ p, byId, onOpen }) {
       ) : (
         <p className="muted small">Todavía no hay más datos. Toca la tarjeta para completarlos.</p>
       )}
+        <div className="meta">
+          <span className={`pill ${p.status === 'visitor' ? 'cyan' : p.status === 'inactive' ? 'grey' : 'orange'}`}>{STATUS[p.status]}</span>
+          {p.section && <span className="pill">Sección {p.section}</span>}
+          {p.baptized && <span className="pill green">Bautizado</span>}
+          {p.macroencuentro && <span className="pill green">Macroencuentro</span>}
+        </div>
     </article>
   );
 }
