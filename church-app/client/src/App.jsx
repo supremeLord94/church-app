@@ -22,12 +22,12 @@ const ALL = ['admin', 'user', 'teacher', 'leader'];
 // Who sees each menu item. Pages enforce the same rules (and the API enforces them again).
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'home', end: true, roles: ['admin'] },
-  { to: '/asistencia', label: 'Asistencia', icon: 'check', roles: ['admin', 'user'] },
-  { to: '/ausentes', label: 'Ausentes', icon: 'alert', roles: ['admin'] },
-  { to: '/personas', label: 'Personas', icon: 'people', roles: ['admin', 'user'] },
+  { to: '/asistencia', label: 'Asistencia', icon: 'check', roles: ['admin', 'user', 'leader'] },
+  { to: '/ausentes', label: 'Ausentes', icon: 'alert', roles: ['admin', 'leader'] },
+  { to: '/personas', label: 'Personas', icon: 'people', roles: ['admin', 'user', 'leader'] },
   { to: '/reuniones', label: 'Reuniones', icon: 'chat', roles: ['admin', 'leader'] },
   { to: '/escuela', label: 'Escuela de Vida', icon: 'book', roles: ['admin', 'teacher'] },
-  { to: '/registrar', label: 'Registrar persona', icon: 'people', roles: ['teacher', 'leader'] },
+  { to: '/registrar', label: 'Registrar persona', icon: 'people', roles: ['teacher'] },
   { to: '/usuarios', label: 'Usuarios', icon: 'shield', roles: ['admin'] },
   { to: '/actividad', label: 'Actividad', icon: 'log', roles: ['admin'] },
 ];
@@ -100,15 +100,15 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Protected roles={['admin']}><Dashboard /></Protected>} />
-      <Route path="/asistencia" element={<Protected roles={['admin', 'user']}><Attendance /></Protected>} />
-      <Route path="/ausentes" element={<Protected roles={['admin']}><Missing /></Protected>} />
-      <Route path="/personas" element={<Protected roles={['admin', 'user']}><People /></Protected>} />
+      <Route path="/asistencia" element={<Protected roles={['admin', 'user', 'leader']}><Attendance /></Protected>} />
+      <Route path="/ausentes" element={<Protected roles={['admin', 'leader']}><Missing /></Protected>} />
+      <Route path="/personas" element={<Protected roles={['admin', 'user', 'leader']}><People /></Protected>} />
       <Route path="/escuela" element={<Protected roles={['admin', 'teacher']}><EscuelaOverview /></Protected>} />
       <Route path="/escuela/alumnos" element={<Protected roles={['admin']}><EscuelaStudents /></Protected>} />
       <Route path="/escuela/grupos/:id" element={<Protected roles={['admin', 'teacher']}><Cohort /></Protected>} />
       <Route path="/usuarios" element={<Protected roles={['admin']}><Users /></Protected>} />
       <Route path="/actividad" element={<Protected roles={['admin']}><Activity /></Protected>} />
-      <Route path="/registrar" element={<Protected roles={['teacher', 'leader']}><RegisterPerson /></Protected>} />
+      <Route path="/registrar" element={<Protected roles={['teacher']}><RegisterPerson /></Protected>} />
       <Route path="/reuniones" element={<Protected roles={['admin', 'leader']}><Reuniones /></Protected>} />
       <Route path="/reuniones/:id" element={<Protected roles={['admin', 'leader']}><Reunion /></Protected>} />
       <Route path="/cuenta" element={<Protected><Account /></Protected>} />

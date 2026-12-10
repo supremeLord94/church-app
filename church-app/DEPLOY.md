@@ -238,7 +238,7 @@ cat > /usr/local/bin/backup-familia-real.sh <<'EOF'
 #!/bin/bash
 set -e
 DIR=/var/backups/familia-real
-mongodump --uri="mongodb://church_app:YOUR_DB_PASSWORD@127.0.0.1:27017/church?authSource=church" --gzip --archive="$DIR/church-$(date +%F).gz"
+mongodump --uri="mongodb://church_app:FamiliaRealApp26@127.0.0.1:27017/church?authSource=church" --gzip --archive="$DIR/church-$(date +%F).gz"
 find "$DIR" -name 'church-*.gz' -mtime +14 -delete
 EOF
 chmod 700 /usr/local/bin/backup-familia-real.sh
@@ -246,7 +246,7 @@ echo '0 3 * * * root /usr/local/bin/backup-familia-real.sh' > /etc/cron.d/famili
 /usr/local/bin/backup-familia-real.sh && ls -lh /var/backups/familia-real      # test it once
 ```
 
-- **Copy backups to your laptop** now and then (from PowerShell): `scp root@SERVER_IP:/var/backups/familia-real/church-2026-10-25.gz .`
+- **Copy backups to your laptop** now and then (from PowerShell): `scp root@familiareal.app:/var/backups/familia-real/church-2026-10-25.gz .`
 - Also turn on **snapshots or backups in your VPS provider's panel** if they offer them.
 - **Restore** (this replaces current data): `mongorestore --uri="mongodb://church_app:YOUR_DB_PASSWORD@127.0.0.1:27017/?authSource=church" --gzip --archive=/var/backups/familia-real/church-2026-10-25.gz --drop`
 

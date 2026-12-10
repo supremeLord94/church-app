@@ -10,7 +10,7 @@ import { isSection } from '../sections.js';
 
 const router = Router();
 router.use(requireAuth);
-const staff = requireRole('admin', 'user'); // browse and edit people
+const staff = requireRole('admin', 'user', 'leader'); // browse and edit people
 const canRegister = requireRole('admin', 'user', 'teacher', 'leader'); // add a new person
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

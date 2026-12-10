@@ -349,7 +349,7 @@ legend { font-weight: 700; padding: 0 6px; }
 .user-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
 
 /* ---------- People: one card per person (3 across on a typical desktop) ---------- */
-.people-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); }
+.people-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
 .person-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: border-color 0.12s, box-shadow 0.12s; }
 .person-card:hover { border-color: var(--primary-line); box-shadow: 0 6px 20px rgba(9, 11, 16, 0.07); }
 .person-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }

@@ -10,11 +10,11 @@ import { buildTrend } from '../trend.js';
 import { sectionList } from '../sections.js';
 
 const router = Router();
-router.use(requireAuth, requireRole('admin'));
+router.use(requireAuth);
 
 // GET /api/stats/overview?weeks=12
 // Trend of recent Sundays, the latest Sunday in detail, and a per-section breakdown.
-router.get('/overview', async (req, res) => {
+router.get('/overview', requireRole('admin'), async (req, res) => {
   const weeks = Math.min(Number(req.query.weeks) || 12, 52);
   const services = await Service.find().sort({ date: -1 }).limit(weeks).lean();
   const settings = await Settings.findOne({ key: 'main' }).lean();
@@ -62,7 +62,7 @@ router.get('/overview', async (req, res) => {
 
 // GET /api/stats/missing
 // Every member who missed at least one service in the last 6 weeks, most missed first.
-router.get('/missing', async (_req, res) => {
+router.get('/missing', requireRole('admin', 'leader'), async (_req, res) => {
   const services = await Service.find().sort({ date: -1 }).limit(60).lean(); // newest first
   const dates = services.map((s) => s.date);
   const rows = dates.length ? await Attendance.find({ date: { $in: dates } }).select('date person').lean() : [];

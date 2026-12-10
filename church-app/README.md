@@ -38,7 +38,7 @@ The name, logo and colors can be changed in three places: the name in `client/sr
 |---|---|
 | **Administrador** | Everything: dashboard, attendance, people, Escuela de Vida (groups, students, teachers), users |
 | **Usuario** | Take attendance, register new people, edit a person's info. Nothing else. |
-| **Líder** | Only the **Reuniones** page: create células and casas de paz for their own section, add people to them, tag who leads and who hosts, and register new people. Plus their own account page. An admin links each leader's login to their person record (that is where their section comes from). |
+| **Líder** | Only the **Reuniones** page: create células and casas de paz for their own section, add people to them, tag who leads and who hosts, and register new people. Plus their own account page. An admin links each leader's login to their person record (that is where their section comes from). Also everything Usuario can do (attendance, people) and the Ausentes page. |
 | **Profesor** | Only the Escuela de Vida groups an admin assigned to them: record attendance and homework, and decide whether each student completed the course. They can also register new people (**Registrar persona**) and add people to their own groups (existing people, or someone they just registered, who is added to the group automatically). They cannot see or edit the people list, and when adding someone to a group they only see names, section and status, never phone, address or birthday. Removing a student from a group stays with admins. Plus their own account page. |
 
 Every user (any role) can change their own name, username, email and password in **Mi cuenta**. Permissions are enforced by the API, not just hidden in the menu.

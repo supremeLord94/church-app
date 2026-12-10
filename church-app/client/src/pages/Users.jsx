@@ -16,7 +16,7 @@ function generatePassword() {
 const ROLE_HELP = {
   user: 'Usuario: toma asistencia, registra personas nuevas y edita sus datos',
   teacher: 'Profesor: solo ve los grupos de Escuela de Vida que le asignes; marca asistencia, tareas y si completó el curso',
-  leader: 'Líder: crea reuniones (células y casas de paz) de su sección, agrega personas a ellas y registra personas nuevas',
+  leader: 'Líder: todo lo de Usuario (asistencia, personas) más Ausentes; además crea reuniones (células y casas de paz) de su sección',
   admin: 'Administrador: acceso a todo, incluyendo usuarios',
 };
 
@@ -73,14 +73,14 @@ export default function Users() {
   const [notice, setNotice] = useState(null); // shown once after create/reset
 
   const load = () => api('/users').then(setUsers).catch((e) => setError(e.message));
-  useEffect(() => { load(); api('/people').then(setPeople).catch(() => {}); }, []);
+  useEffect(() => { load(); api('/people').then(setPeople).catch(() => { }); }, []);
 
   const open = (d) => {
     setError('');
     setForm(
       d.type === 'new' ? { name: '', username: '', email: '', role: 'user', person: '', password: generatePassword() }
-      : d.type === 'edit' ? { name: d.u.name, username: d.u.username || '', email: d.u.email, role: d.u.role, person: d.u.person || '', active: d.u.active }
-      : { password: generatePassword() }
+        : d.type === 'edit' ? { name: d.u.name, username: d.u.username || '', email: d.u.email, role: d.u.role, person: d.u.person || '', active: d.u.active }
+          : { password: generatePassword() }
     );
     setDialog(d);
   };
@@ -142,8 +142,8 @@ export default function Users() {
             <div>
               {u.lockedUntil ? <span className="pill pink solid" title="Se desbloquea sola o al restablecer la contraseña">Bloqueado hasta {new Date(u.lockedUntil).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })}</span>
                 : !u.active ? <span className="pill grey">Desactivado</span>
-                : u.mustChangePassword ? <span className="pill amber">Debe cambiar contraseña</span>
-                : <span className="pill">Activo</span>}
+                  : u.mustChangePassword ? <span className="pill amber">Debe cambiar contraseña</span>
+                    : <span className="pill">Activo</span>}
             </div>
             <div className="user-actions">
               <button className="ghost" onClick={() => open({ type: 'edit', u })}>Editar</button>

@@ -6,7 +6,7 @@ import { auditSession } from '../audit.js';
 import { longDate } from '../util.js';
 
 const router = Router();
-router.use(requireAuth, requireRole('admin', 'user'));
+router.use(requireAuth, requireRole('admin', 'user', 'leader'));
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (req, res, next) =>
