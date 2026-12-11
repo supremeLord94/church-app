@@ -72,4 +72,26 @@ router.get('/missing', requireRole('admin', 'leader'), async (_req, res) => {
   res.json(computeMissing({ services, presentBy, members }));
 });
 
+// GET /api/stats/last-service-missing
+// Members not marked present at the latest recorded service, grouped by section (same rule as the Dashboard card).
+router.get('/last-service-missing', requireRole('admin', 'leader'), async (_req, res) => {
+  const latest = await Service.findOne().sort({ date: -1 }).lean();
+  if (!latest) return res.json({ date: null, total: 0, sections: [] });
+  const [members, present] = await Promise.all([
+    Person.find({ status: 'member', joinedAt: { $lte: latest.date } }).select('firstName lastName phone section').lean(),
+    Attendance.find({ date: latest.date }).select('person').lean(),
+  ]);
+  const here = new Set(present.map((a) => String(a.person)));
+  const missing = members.filter((m) => !here.has(String(m._id)));
+  const byName = (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName);
+  const sections = [...(await sectionList()), null]
+    .map((sec) => ({
+      section: sec,
+      people: missing.filter((m) => (m.section ?? null) === sec).sort(byName)
+        .map((m) => ({ _id: m._id, firstName: m.firstName, lastName: m.lastName, phone: m.phone || '' })),
+    }))
+    .filter((s) => s.people.length);
+  res.json({ date: latest.date, total: missing.length, sections });
+});
+
 export default router;

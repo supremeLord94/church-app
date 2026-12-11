@@ -17,6 +17,7 @@ import Reunion from './pages/Reunion.jsx';
 import EscuelaOverview from './pages/escuela/Overview.jsx';
 import EscuelaStudents from './pages/escuela/Students.jsx';
 import Cohort from './pages/escuela/Cohort.jsx';
+import LastSunday from './pages/LastSunday.jsx';
 
 const ALL = ['admin', 'user', 'teacher', 'leader'];
 // Who sees each menu item. Pages enforce the same rules (and the API enforces them again).
@@ -102,6 +103,7 @@ export default function App() {
       <Route path="/" element={<Protected roles={['admin']}><Dashboard /></Protected>} />
       <Route path="/asistencia" element={<Protected roles={['admin', 'user', 'leader']}><Attendance /></Protected>} />
       <Route path="/ausentes" element={<Protected roles={['admin', 'leader']}><Missing /></Protected>} />
+      <Route path="/ausentes/ultimo-domingo" element={<Protected roles={['admin', 'leader']}><LastSunday /></Protected>} />
       <Route path="/personas" element={<Protected roles={['admin', 'user', 'leader']}><People /></Protected>} />
       <Route path="/escuela" element={<Protected roles={['admin', 'teacher']}><EscuelaOverview /></Protected>} />
       <Route path="/escuela/alumnos" element={<Protected roles={['admin']}><EscuelaStudents /></Protected>} />

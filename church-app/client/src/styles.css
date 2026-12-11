@@ -8,7 +8,7 @@
   --line: #e1e7f2;           /* light tint of #A8B6D8 for borders */
   --periwinkle: #a8b6d8;
   --primary: #526bff;        /* buttons, active tab, chart */
-  --primary-deep: #3f55e6;   /* small text and links on white, hover */
+  --primary-deep: #293dc0;   /* small text and links on white, hover */
   --primary-soft: #eef1ff;
   --primary-line: #c9d2ff;
   --accent: #14a8d4;         /* highlights, meters, active-menu bar */
@@ -449,3 +449,8 @@ a.pill.action { background: var(--primary-deep); border-color: var(--primary-dee
 .side-foot .who:hover .icon, .side-foot .who.active .icon { color: var(--primary-deep); }
 .who-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .who-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Last Sunday list */
+a.stat { text-decoration: none; color: inherit; }
+a.stat:hover { border-color: var(--primary-line); box-shadow: 0 6px 20px rgba(9, 11, 16, 0.07); }
+a.stat em { color: var(--primary-deep); }
+.sectionHead { font-size: 1.2em; color: var(--primary-deep); }

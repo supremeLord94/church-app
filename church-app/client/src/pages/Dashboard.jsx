@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, formatDate } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -139,7 +140,7 @@ export default function Dashboard() {
           {delta !== null && <em className={delta >= 0 ? 'up' : 'down'}>{delta >= 0 ? '+' : ''}{delta} vs. servicio anterior</em>}
         </div>
         <div className="stat"><strong>{latest.membersPresent}</strong><span>de {latest.membersTotal} miembros</span></div>
-        <div className="stat"><strong className={latest.membersMissing ? 'warn' : ''}>{latest.membersMissing}</strong><span>miembros faltaron</span></div>
+        <Link to="/ausentes/ultimo-domingo" className="stat"><strong className={latest.membersMissing ? 'warn' : ''}>{latest.membersMissing}</strong><span>miembros faltaron</span><em>Ver lista →</em></Link>
         <div className="stat"><strong>{latest.visitors}</strong><span>visitas</span></div>
         <div className="stat"><strong>{latest.newPeople}</strong><span>personas nuevas</span></div>
         <div className="stat"><strong>{latest.averageLast4}</strong><span>promedio, 4 domingos</span></div>

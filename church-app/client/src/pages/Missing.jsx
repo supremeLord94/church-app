@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, formatDate, fullName } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
 import { useSections } from '../sections.js';
@@ -8,6 +9,7 @@ const FILTERS = [['all', 'Todos'], ['critical', 'Crítico'], ['low', 'Baja'], ['
 const levelOf = (p) => p.level || 'one';
 
 export default function Missing() {
+  const navigate = useNavigate();
   const sections = useSections();
   const [data, setData] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -32,7 +34,9 @@ export default function Missing() {
         sub={data?.latestService
           ? `Miembros que faltaron a algún servicio en las últimas ${data.weeks} semanas (del ${day(data.windowStart)} al ${day(data.latestService)}). Cada falta cuenta, aunque no sea seguida.`
           : 'Miembros que faltaron a algún servicio en las últimas 6 semanas.'}
-      />
+      >
+        <button className="primary" onClick={() => navigate('/ausentes/ultimo-domingo')}>Ultimo domingo</button>
+      </PageHeader>
 
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="muted">Cargando…</p>}
