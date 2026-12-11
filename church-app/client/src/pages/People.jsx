@@ -5,6 +5,7 @@ import { plain } from '../text.js';
 import { useSections } from '../sections.js';
 import PageHeader from '../components/PageHeader.jsx';
 import PersonForm from '../components/PersonForm.jsx';
+import { formatPhone } from '../phone.js';
 
 const STATUS = { member: 'Miembro', visitor: 'Visita', inactive: 'Inactivo' };
 const PAGE = 60; // cards shown at first; "Mostrar más" adds another batch
@@ -25,7 +26,7 @@ function PersonCard({ p, byId, onOpen }) {
     .join(', ');
 
   const rows = [];
-  if (p.phone) rows.push(['Teléfono', <a key="t" href={`tel:${p.phone}`} onClick={(e) => e.stopPropagation()}>{p.phone}</a>]);
+  if (p.phone) rows.push(['Teléfono', <a key="t" href={`tel:${p.phone}`} onClick={(e) => e.stopPropagation()}>{formatPhone(p.phone)}</a>]);
   if (p.colonia) rows.push(['Colonia/Barrio', p.colonia]);
   if (p.birthday) rows.push(['Cumpleaños', `${formatDate(p.birthday, { day: 'numeric', month: 'long' })}${age !== null ? ` · ${age} años` : ''}`]);
   if (p.invitedBy && byId[p.invitedBy]) rows.push(['Invitado por', fullName(byId[p.invitedBy])]);
@@ -52,7 +53,7 @@ function PersonCard({ p, byId, onOpen }) {
           <span className={`pill ${p.status === 'visitor' ? 'cyan' : p.status === 'inactive' ? 'grey' : 'orange'}`}>{STATUS[p.status]}</span>
           {p.section && <span className="pill">Sección {p.section}</span>}
           {p.baptized && <span className="pill green">Bautizado</span>}
-          {p.macroencuentro && <span className="pill green">Macroencuentro</span>}
+          {p.macroencuentro && <span className="pill green">Encuentro</span>}
         </div>
     </article>
   );
